@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Lịch sử 12 - Cuối Học Kỳ I (2026 - 2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    svg.icon-fixed {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .option-btn {
+      transition: all 0.15s ease;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200 pb-24">
+
+  <!-- HEADER CỐ ĐỊNH -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
+          Ôn tập Lịch sử 12 – HK I
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+          2026 - 2027 • 47 câu TN &amp; 7 câu Đ/S
+        </p>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Nút Xáo trộn đề -->
+        <button id="shuffleBtn" type="button" onclick="shuffleQuiz()" title="Xáo trộn đề"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-700/60 transition">
+          <svg class="icon-fixed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 3 21 3 21 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
+          </svg>
+          <span class="hidden sm:inline">Xáo trộn</span>
+        </button>
+
+        <!-- Nút Gốc (Sáng lên khi đang xáo trộn) -->
+        <button id="restoreBtn" type="button" onclick="restoreOriginal()" title="Trở lại thứ tự ban đầu"
+          class="hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-900/40 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold border border-emerald-300 dark:border-emerald-700 shadow-sm transition">
+          <svg class="icon-fixed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>Gốc</span>
+        </button>
+
+        <!-- Đồng hồ -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-brand-50 dark:bg-slate-700 text-brand-700 dark:text-brand-300 text-xs font-bold tabular-nums border border-brand-100 dark:border-slate-600">
+          <svg class="icon-fixed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="timerDisplay">00:00</span>
+        </div>
+
+        <!-- Nút Dark Mode -->
+        <button id="darkModeBtn" type="button" onclick="toggleDarkMode()" title="Đổi giao diện Sáng/Tối"
+          class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-600 transition">
+          <svg class="icon-fixed hidden dark:inline-block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-fixed inline-block dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh tiến độ -->
+    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 overflow-hidden">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-brand-600 transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="max-w-4xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+
+    <!-- Bảng tổng kết điểm (hiện sau khi nộp bài) -->
+    <section id="scoreBoard" class="hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-brand-600 to-purple-700 text-white p-5 shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Kết quả chấm điểm</p>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="finalScore" class="text-4xl font-extrabold tabular-nums">0.00</span>
+            <span class="text-base font-medium text-indigo-100">/ 10 điểm</span>
+          </div>
+          <p id="scoreMessage" class="text-sm text-indigo-50 mt-1"></p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center">
+          <div class="bg-white/15 backdrop-blur rounded-xl px-3 py-2">
+            <div id="correctCount" class="text-xl font-bold tabular-nums">0</div>
+            <div class="text-[11px] text-indigo-100">Đúng</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-xl px-3 py-2">
+            <div id="wrongCount" class="text-xl font-bold tabular-nums">0</div>
+            <div class="text-[11px] text-indigo-100">Sai / Trống</div>
+          </div>
+          <div class="bg-white/15 backdrop-blur rounded-xl px-3 py-2">
+            <div id="accuracyPct" class="text-xl font-bold tabular-nums">0%</div>
+            <div class="text-[11px] text-indigo-100">Chính xác</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thanh Tab lọc & Tiến độ -->
+    <section class="bg-white dark:bg-slate-800 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+          <button type="button" onclick="setTab('all')" data-tab="all"
+            class="tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-brand-600 text-white shadow-sm transition">
+            Tất cả (54)
+          </button>
+          <button type="button" onclick="setTab('part1')" data-tab="part1"
+            class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+            Phần I: TN (47)
+          </button>
+          <button type="button" onclick="setTab('part2')" data-tab="part2"
+            class="tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+            Phần II: Đ/S (7)
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <span id="progressText" class="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            Đã làm: 0/75 mục
+          </span>
+          <!-- Bộ lọc sau khi nộp bài -->
+          <div id="filterGroup" class="hidden flex items-center gap-1 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl">
+            <button type="button" onclick="filterWrong(false)" id="filterAllBtn"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+              Tất cả
+            </button>
+            <button type="button" onclick="filterWrong(true)" id="filterWrongBtn"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+              Chỉ xem câu sai
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN I -->
+    <section id="sectionPart1" class="space-y-3">
+      <div class="flex items-center gap-2 px-1">
+        <span class="px-2.5 py-1 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-extrabold shrink-0">PHẦN I</span>
+        <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Câu trắc nghiệm nhiều phương án lựa chọn (47 câu)</h2>
+      </div>
+      <div id="part1List" class="space-y-3"></div>
+    </section>
+
+    <!-- PHẦN II -->
+    <section id="sectionPart2" class="space-y-3 pt-2">
+      <div class="flex items-center gap-2 px-1">
+        <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold shrink-0">PHẦN II</span>
+        <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Câu trắc nghiệm Đúng / Sai (7 câu)</h2>
+      </div>
+      <div id="part2List" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- THANH HÀNH ĐỘNG DƯỚI ĐÁY -->
+  <div class="fixed bottom-0 inset-x-0 z-20 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-t border-slate-200 dark:border-slate-700 shadow-lg">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+      <button type="button" onclick="confirmReset()"
+        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-600 transition">
+        Làm lại
+      </button>
+      <button id="submitBtn" type="button" onclick="confirmSubmit()"
+        class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-500/25 transition flex items-center justify-center gap-1.5">
+        <svg class="icon-fixed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <span>Nộp bài &amp; Chấm điểm</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN TÙY CHỈNH -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+      <p id="modalBody" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal()"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-semibold transition">
+          Hủy
+        </button>
+        <button id="modalConfirmBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // DỮ LIỆU GỐC: 47 CÂU PHẦN I & 7 CÂU PHẦN II
+    // =========================================================
+    const PART1_ORIGIN = [
+      { id: 1, q: "Quyết định nào sau đây không phải là của Hội nghị I-an-ta (2/1945)?", options: ["Thành lập tổ chức quốc tế là Liên hợp quốc.", "Hình thành trật tự thế giới mới sau chiến tranh.", "Thống nhất tiêu diệt tận gốc chủ nghĩa phát xít.", "Phân chia phạm vi ảnh hưởng của Liên Xô, Mỹ."], answer: 1 },
+      { id: 2, q: "Nội dung nào sau đây là một trong những quyết định của Hội nghị I-an-ta (2/1945)?", options: ["Tiêu diệt tận gốc chủ nghĩa phát xít Đức và quân phiệt Nhật Bản.", "Xây dựng một trật tự thế giới mới nhằm giải quyết dứt điểm hậu chiến.", "Đồng ý thành lập tổ chức Hội Quốc liên để duy trì hòa bình thế giới.", "Thỏa thuận phân chia phạm vi ảnh hưởng của Mỹ và Liên Xô ở châu Phi."], answer: 0 },
+      { id: 3, q: "Theo thỏa thuận tại Hội nghị I-an-ta (2/1945), địa bàn nào ở châu Âu thuộc phạm vi ảnh hưởng của Mỹ?", options: ["Béc-lin.", "Đông Đức.", "Đông Âu.", "Tây Âu."], answer: 3 },
+      { id: 4, q: "Theo Hội nghị I-an-ta (2/1945), vùng ảnh hưởng của Liên Xô ở châu Á sẽ là", options: ["phía bắc vĩ tuyến 38 trên bán đảo Triều Tiên.", "phía nam vĩ tuyến 38 trên bán đảo Triều Tiên.", "khu vực Tây Á, Nam Á và Đông Nam Á.", "khu vực Trung Đông và bán đảo Triều Tiên."], answer: 0 },
+      { id: 5, q: "Quyết định nào của Hội nghị I-an-ta (2/1945) gây bất lợi cho cách mạng Việt Nam giai đoạn 1945 – 1946?", options: ["Quân Anh cùng quân Pháp làm nhiệm vụ giải giáp quân Nhật.", "Quân Anh và quân Trung Hoa Dân quốc vào kiểm soát Đông Dương.", "Liên Xô có phạm vi ảnh hưởng và kiểm soát ở Đông Dương.", "Đông Nam Á vẫn thuộc phạm vi ảnh hưởng của các nước phương Tây."], answer: 3 },
+      { id: 6, q: "Sự kiện nào khởi đầu cho chính sách chống Liên Xô của Mỹ, gây nên Chiến tranh lạnh?", options: ["Thông điệp của Tổng thống Tơ-ru-man (3/1947).", "Sự ra đời của kế hoạch Mác-san (6/1947).", "Hội đồng tương trợ kinh tế ra đời (1/1949).", "Thành lập Tổ chức quân sự NATO (4/1949)."], answer: 0 },
+      { id: 7, q: "Hội nghị I-an-ta (2/1945) được tiến hành trong giai đoạn nào của Chiến tranh thế giới thứ hai?", options: ["Vừa mới kết thúc.", "Bùng nổ và lan rộng.", "Giai đoạn sắp kết thúc.", "Đang diễn ra ác liệt."], answer: 2 },
+      { id: 8, q: "Ý tưởng về xây dựng Cộng đồng ASEAN được khởi nguồn từ khi nào?", options: ["Các nước ASEAN ký Hiệp ước Bali (1976).", "Thành lập tổ chức ASEAN (1967) tại Thái Lan.", "Tổ chức ASEAN có đủ 10 nước thành viên.", "Vấn đề Campuchia được giải quyết."], answer: 1 },
+      { id: 9, q: "Tham gia Cộng đồng ASEAN đem lại cơ hội kinh tế nào cho Việt Nam?", options: ["Nhận được sự đầu tư về vốn, tiếp thu khoa học công nghệ.", "Có thêm lực lượng đương đầu ở Biển Đông.", "Nâng cao vị thế để gia nhập Hội đồng Bảo an.", "Mâu thuẫn tôn giáo, sắc tộc có thể bùng nổ."], answer: 0 },
+      { id: 10, q: "Mục tiêu của các nước ĐNÁ khi đề ra và xây dựng Cộng đồng ASEAN là gì?", options: ["Tiến tới thành lập nghị viện chung cho khu vực.", "Thúc đẩy thành lập liên minh chính trị, quân sự.", "Xây dựng một tổ chức hợp tác liên chính phủ có liên kết sâu rộng.", "Hạn chế triệt để ảnh hưởng của các cường quốc."], answer: 2 },
+      { id: 11, q: "Đặc điểm xây dựng Cộng đồng ASEAN trong văn kiện Tầm nhìn ASEAN 2020 là", options: ["hợp tác toàn diện, tiến tới dùng đồng tiền chung.", "có nhận thức về các mối quan hệ lịch sử, bản sắc khu vực chung.", "từng bước thiết lập một cơ quan nghị viện chung.", "bỏ kiểm soát đi lại của công dân qua biên giới."], answer: 1 },
+      { id: 12, q: "Đặc điểm nào KHÔNG có trong ý tưởng xây dựng Cộng đồng ASEAN theo Tầm nhìn ASEAN 2020?", options: ["Tăng cường hợp tác nội khối và bên ngoài, trọng tâm là EU.", "Có nhận thức về mối quan hệ lịch sử và bản sắc chung.", "Xây dựng lực lượng quân đội khu vực để bảo vệ hòa bình chung.", "Tăng cường ảnh hưởng của ASEAN ở khu vực và liên khu vực."], answer: 0 },
+      { id: 13, q: "Một trong những mục tiêu xây dựng Cộng đồng ASEAN là", options: ["thiết lập quan hệ chiến lược với mọi tổ chức kinh tế thế giới.", "đưa ASEAN thành cộng đồng có chính sách đối ngoại chung.", "tạo ra cộng đồng cạnh tranh với các tổ chức khu vực.", "đưa ASEAN trở thành cộng đồng với ba trụ cột liên kết sâu rộng hơn."], answer: 3 },
+      { id: 14, q: "Nội dung nào sau đây là một trong những mục tiêu xây dựng Cộng đồng ASEAN?", options: ["Thúc đẩy ASEAN mở rộng hợp tác với bên ngoài.", "Tạo điều kiện để ASEAN chỉ tập trung hợp tác nội khối.", "Đưa tốc độ tăng trưởng của ASEAN cao nhất thế giới.", "Đưa ASEAN trở thành tổ chức nhất thể hóa khu vực."], answer: 0 },
+      { id: 15, q: "Kế hoạch xây dựng Cộng đồng ASEAN được đề ra trong văn bản nào sau đây?", options: ["Tầm nhìn ASEAN 2020.", "Tuyên bố Cua-la Lăm-pơ (1971).", "Tuyên bố Băng Cốc (1967).", "Lộ trình xây dựng Cộng đồng ASEAN (2009 – 2015)."], answer: 3 },
+      { id: 16, q: "Sau Cách mạng tháng Tám năm 1945, quân đội nước nào vào phía Bắc vĩ tuyến 16 Việt Nam giải giáp quân Nhật?", options: ["Tây Ban Nha.", "Anh.", "Mỹ.", "Trung Hoa Dân quốc."], answer: 3 },
+      { id: 17, q: "Sự kiện nào đánh dấu chiến dịch Điện Biên Phủ (1954) toàn thắng?", options: ["Pháp rút toàn bộ quân viễn chinh khỏi Việt Bắc.", "Pháp rút khỏi các đô thị phía Bắc vĩ tuyến 16.", "Tướng Đờ Ca-xtơ-ri và Bộ Tham mưu Pháp ra hàng.", "Pháp ký Hiệp định Giơ-ne-vơ về Đông Dương."], answer: 2 },
+      { id: 18, q: "Chiến dịch tấn công lớn đầu tiên của quân dân ta trong kháng chiến chống Pháp (1945 – 1954) là", options: ["Việt Bắc.", "Điện Biên Phủ.", "Biên giới.", "Hồ Chí Minh."], answer: 2 },
+      { id: 19, q: "Tháng 2/1951, Đại hội đại biểu lần thứ II của ĐCS Đông Dương có quyết định nào?", options: ["Phát động toàn quốc kháng chiến.", "Đưa Đảng ra hoạt động công khai.", "Mở chiến dịch Việt Bắc.", "Mở chiến dịch Biên giới."], answer: 1 },
+      { id: 20, q: "Để từng bước đánh bại kế hoạch Na-va của Pháp – Mỹ, Đảng ta đã chủ trương mở", options: ["chiến dịch Việt Bắc thu - đông 1947.", "cuộc tiến công chiến lược Đông - Xuân 1953 - 1954.", "cuộc tiến công chiến lược Xuân - Hè 1972.", "chiến dịch Biên giới thu - đông 1950."], answer: 1 },
+      { id: 21, q: "Từ giữa năm 1953 đến tháng 5/1954, Pháp – Mỹ đã thực hiện kế hoạch nào nhằm kết thúc chiến tranh ở Việt Nam?", options: ["Na-va.", "Đờ Lát đơ Tát-xi-nhi.", "Mác-san.", "Rơ-ve."], answer: 0 },
+      { id: 22, q: "Sự kiện nào sau đây đánh dấu chiến dịch Điện Biên Phủ (1954) của quân dân VN toàn thắng?", options: ["Pháp rút toàn bộ quân viễn chinh khỏi Việt Bắc.", "Pháp rút khỏi các đô thị phía Bắc vĩ tuyến 16.", "Tướng Đờ Ca-xtơ-ri và Bộ Tham mưu Pháp ra hàng.", "Pháp ký Hiệp định Giơ-ne-vơ."], answer: 2 },
+      { id: 23, q: "Lý do phát động toàn quốc kháng chiến ngày 19/12/1946 là gì?", options: ["Khả năng cứu vãn hòa bình không còn nữa.", "Đã chuẩn bị sẵn sàng mọi tiềm lực cho kháng chiến.", "Đã nhận được nhiều ủng hộ từ cộng đồng quốc tế.", "Tránh được sự tham chiến của các nước Đồng minh."], answer: 0 },
+      { id: 24, q: "Mục tiêu mở chiến dịch Biên giới thu – đông năm 1950 là", options: ["đập tan cuộc tấn công của Mỹ ra miền Bắc.", "buộc Mỹ ngồi vào bàn đàm phán ở Pa-ri.", "mở rộng và củng cố căn cứ địa Việt Bắc.", "buộc Pháp kết thúc chiến tranh."], answer: 2 },
+      { id: 25, q: "Cuộc kháng chiến chống Pháp trở lại xâm lược của nhân dân Nam Bộ (9/1945) có ý nghĩa quan trọng là", options: ["làm thất bại hoàn toàn âm mưu đánh nhanh thắng nhanh.", "giúp quân đội ta giành quyền chủ động trên chiến trường chính.", "tạo điều kiện cho cả nước chuẩn bị kháng chiến lâu dài.", "giữ vững và củng cố căn cứ địa Việt Bắc."], answer: 2 },
+      { id: 26, q: "Trong những năm 1961 – 1965, Mỹ tiến hành chiến lược chiến tranh nào ở miền Nam Việt Nam?", options: ["Chiến tranh cục bộ.", "Chiến tranh đơn phương.", "Việt Nam hóa chiến tranh.", "Chiến tranh đặc biệt."], answer: 3 },
+      { id: 27, q: "Chiến thắng nào buộc Mỹ phải tuyên bố “phi Mỹ hóa” cuộc chiến tranh xâm lược Việt Nam?", options: ["Cuộc Tiến công chiến lược năm 1972.", "Chiến thắng Vạn Tường năm 1965.", "Tổng tiến công và nổi dậy năm 1968.", "Chiến thắng Ấp Bắc năm 1963."], answer: 2 },
+      { id: 28, q: "Trong giai đoạn 1954 – 1958, nhân dân miền Nam tập trung thực hiện nhiệm vụ nào?", options: ["Đấu tranh chống Mỹ – Diệm, giữ gìn và phát triển lực lượng.", "Kết hợp đấu tranh chính trị với khởi nghĩa vũ trang.", "Chuyển từ đấu tranh chính trị tiến lên Đồng khởi.", "Đấu tranh hòa bình để tổ chức tổng tuyển cử tự do."], answer: 0 },
+      { id: 29, q: "Sự kiện nào giai đoạn 1954 – 1960 đánh dấu bước phát triển nhảy vọt của cách mạng miền Nam?", options: ["Phong trào Đồng khởi.", "Phong trào chống phá bình định.", "Phong trào phá ấp chiến lược.", "Phong trào “Ba sẵn sàng”."], answer: 0 },
+      { id: 30, q: "Từ trong phong trào Đồng khởi ở miền Nam VN, tổ chức chính trị nào đã ra đời?", options: ["Liên minh Nhân dân Việt – Miên – Lào.", "Việt Nam Độc lập Đồng minh (Việt Minh).", "Mặt trận thống nhất dân tộc phản đế Đông Dương.", "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam."], answer: 3 },
+      { id: 31, q: "Trong những năm 1961 – 1965, Mỹ tiến hành chiến lược chiến tranh nào sau đây ở miền Nam?", options: ["Chiến tranh cục bộ.", "Chiến tranh đơn phương.", "Việt Nam hóa chiến tranh.", "Chiến tranh đặc biệt."], answer: 0 },
+      { id: 32, q: "Điểm khác biệt cơ bản giữa Chiến tranh cục bộ và Chiến tranh đặc biệt của Mỹ ở miền Nam là", options: ["lực lượng trực tiếp tham chiến.", "sử dụng phương tiện hiện đại.", "sử dụng lực lượng cố vấn quân sự Mỹ.", "dựa vào chính quyền tay sai."], answer: 0 },
+      { id: 33, q: "Chiến thắng nào của quân dân miền Nam buộc Mỹ phải tuyên bố “phi Mỹ hóa” chiến tranh?", options: ["Cuộc Tiến công chiến lược năm 1972.", "Chiến thắng Vạn Tường năm 1965.", "Tổng tiến công và nổi dậy năm 1968.", "Chiến thắng Ấp Bắc năm 1963."], answer: 2 },
+      { id: 34, q: "Chiến thắng nào buộc Mỹ phải tuyên bố “Mỹ hóa” trở lại cuộc chiến tranh xâm lược Việt Nam?", options: ["Cuộc Tiến công chiến lược năm 1972.", "Chiến thắng Vạn Tường năm 1965.", "Tổng tiến công và nổi dậy năm 1968.", "Chiến thắng Đường 14 – Phước Long (1975)."], answer: 0 },
+      { id: 35, q: "Quân dân miền Nam đã phối hợp đánh bại Chiến tranh đặc biệt (1961 – 1965) trên địa bàn chiến lược nào?", options: ["Các đô thị lớn có quân Mỹ đóng quân.", "Khu vực đồng bằng miền núi và thị trấn.", "Vùng nông thôn có quân đội Sài Gòn.", "Rừng núi, nông thôn đồng bằng và đô thị."], answer: 3 },
+      { id: 36, q: "Sau thất bại của chiến lược Chiến tranh cục bộ (1965 – 1968), Mỹ chuyển sang chiến lược nào?", options: ["Chiến tranh đặc biệt.", "Việt Nam hóa chiến tranh.", "Chiến tranh đơn phương.", "Chiến tranh đặc biệt tăng cường."], answer: 1 },
+      { id: 37, q: "Điểm tương đồng giữa Điện Biên Phủ (1954) và Điện Biên Phủ trên không (1972) về mặt ngoại giao là", options: ["góp phần thắng lợi trên bàn đàm phán.", "buộc kẻ thù thừa nhận xâm lược và rút quân.", "giành ưu thế ngoại giao cho phe xã hội chủ nghĩa.", "buộc Mỹ rút hết quân xâm lược và tay sai về nước."], answer: 0 },
+      { id: 38, q: "Bài học kinh nghiệm từ kháng chiến chống Mỹ (1954 – 1975) còn nguyên giá trị với hôm nay là", options: ["kiên quyết sử dụng bạo lực giải quyết tranh chấp.", "kiên trì sự lãnh đạo của Đảng Cộng sản Việt Nam.", "thực hiện cùng lúc nhiều nhiệm vụ cách mạng.", "tranh thủ tối đa viện trợ từ các nước đồng minh."], answer: 1 },
+      { id: 39, q: "Sau Đại thắng mùa Xuân năm 1975, thuận lợi cơ bản của Việt Nam trong xây dựng và bảo vệ Tổ quốc là", options: ["đất nước đã phát triển, trở thành nước thu nhập cao.", "thế giới không còn xung đột nào nữa.", "đất nước đã thống nhất, cùng tiến lên xây dựng CNXH.", "các nước đế quốc từ bỏ âm mưu chống phá."], answer: 2 },
+      { id: 40, q: "Trong năm 1988, quân đội Việt Nam có hoạt động nào để bảo vệ chủ quyền Tổ quốc?", options: ["Chiến đấu chống lại cuộc tấn công của Trung Quốc ở đảo Gạc Ma.", "Tổ chức bảo vệ biên giới 6 tỉnh miền núi phía Bắc.", "Đấu tranh bảo vệ biên giới Tây Nam chống quân Pôn Pốt.", "Phản đối giàn khoan Hải Dương 981."], answer: 0 },
+      { id: 41, q: "Quan điểm chủ đạo của Việt Nam trong bảo vệ Tổ quốc từ sau tháng 4/1975 là", options: ["coi ngoại lực là nhân tố quyết định mọi thắng lợi.", "kiên định mục tiêu độc lập dân tộc gắn liền với CNXH.", "chỉ chú trọng phát triển văn hóa – xã hội.", "kết hợp chặt chẽ kháng chiến và kiến quốc."], answer: 1 },
+      { id: 42, q: "Trọng tâm của công cuộc Đổi mới ở Việt Nam (từ năm 1986) là tập trung vào lĩnh vực", options: ["chính trị.", "kinh tế.", "văn hóa.", "tư tưởng."], answer: 1 },
+      { id: 43, q: "Đảng Cộng sản Việt Nam tiến hành công cuộc Đổi mới từ tháng 12/1986 trong hoàn cảnh nào?", options: ["Hệ thống xã hội chủ nghĩa đã sụp đổ.", "Tình hình thế giới có rất nhiều thuận lợi.", "Đất nước đang trên đà phát triển rất mạnh mẽ.", "Đất nước đang lâm vào khủng hoảng kinh tế - xã hội."], answer: 3 },
+      { id: 44, q: "Đại hội đại biểu toàn quốc lần thứ VIII của Đảng xác định yếu tố nào là quốc sách hàng đầu?", options: ["Khoa học – xã hội.", "Giáo dục – đào tạo.", "An ninh – quốc phòng.", "Kinh tế – chính trị."], answer: 1 },
+      { id: 45, q: "Vì sao phải tiếp tục hoàn thiện, bổ sung đường lối Đổi mới từ Đại hội VI (1986)?", options: ["Phù hợp với tình hình thực tế.", "Do yêu cầu của Trung Quốc.", "Điểm xuất phát còn quá thấp.", "Đảm bảo an ninh – quốc phòng."], answer: 0 },
+      { id: 46, q: "Một trong những điểm giống nhau giữa cải cách ở Trung Quốc (1978) và Đổi mới ở Việt Nam (1986) là", options: ["chú trọng đổi mới về chính trị.", "lấy đổi mới kinh tế làm trọng tâm.", "cải cách toàn diện trên các lĩnh vực.", "kinh tế kế hoạch hóa tập trung."], answer: 1 },
+      { id: 47, q: "Bài học từ công cuộc Đổi mới còn nguyên giá trị trong xây dựng đất nước hiện nay là", options: ["phải đảm bảo lợi ích cho nhân dân.", "phải liên kết với các cường quốc.", "phát triển nhanh các ngành kinh tế.", "thực hiện chế độ tam quyền phân lập."], answer: 0 }
+    ];
+
+    const PART2_ORIGIN = [
+      {
+        id: 1,
+        title: "Câu 1. Tư liệu về Học thuyết Tơ-ru-man (12/3/1947)",
+        summary: "Sau Thế chiến II, Anh suy kiệt không thể giúp Hy Lạp. Ngày 12/3/1947, Tổng thống Mỹ Tơ-ru-man đề nghị Quốc hội viện trợ 400 triệu USD cho Hy Lạp và Thổ Nhĩ Kỳ nhằm ngăn ảnh hưởng của phe xã hội chủ nghĩa.",
+        items: [
+          { key: 'a', text: "Chiến tranh lạnh là cuộc đối đầu gay gắt giữa Mỹ và Liên Xô, chỉ diễn ra ở châu Âu.", answer: false },
+          { key: 'b', text: "Thông điệp Tơ-ru-man (12/3/1947) khởi đầu Chiến tranh lạnh chống Liên Xô và Đông Âu.", answer: true },
+          { key: 'c', text: "Nguồn gốc căng thẳng Mỹ – Liên Xô xuất phát từ vấn đề Hy Lạp và Thổ Nhĩ Kỳ.", answer: false },
+          { key: 'd', text: "Học thuyết Tơ-ru-man phản ánh tham vọng đưa Mỹ trở thành bá chủ thế giới.", answer: true }
+        ]
+      },
+      {
+        id: 2,
+        title: "Câu 2. Tư liệu về Kháng chiến Nam Bộ (23/9/1945)",
+        summary: "Chiều 23/9/1945, hưởng ứng lời kêu gọi của Ủy ban kháng chiến, dân quân tự vệ Sài Gòn - Chợ Lớn - Gia Định đánh trả quân Pháp. Trung ương Đảng và Bác Hồ họp khẩn, tán thành quyết định kháng chiến của Nam Bộ.",
+        items: [
+          { key: 'a', text: "Theo tư liệu, ngày 23/9/1945, Pháp mở rộng xâm lược Việt Nam ra toàn quốc.", answer: false },
+          { key: 'b', text: "Trước hành động xâm lược của Pháp, nhân dân Nam Bộ đã chiến đấu bằng nhiều hình thức.", answer: true },
+          { key: 'c', text: "Ngay khi biết Pháp đánh trở lại, Đảng và Chính phủ họp khẩn để đề ra biện pháp bảo vệ độc lập.", answer: true },
+          { key: 'd', text: "Nam Bộ kháng chiến chống Pháp khi Mỹ đã phát động Chiến tranh lạnh.", answer: false }
+        ]
+      },
+      {
+        id: 3,
+        title: "Câu 3. Tư liệu tổng kết 9 năm kháng chiến chống Pháp",
+        summary: "Trong 9 năm kháng chiến, ta đánh bại kế hoạch đánh nhanh thắng nhanh ở Việt Bắc, tạo bước ngoặt tại chiến dịch Biên giới và giành thắng lợi quyết định trong Đông - Xuân 1953 - 1954 mà đỉnh cao là Điện Biên Phủ.",
+        items: [
+          { key: 'a', text: "Sau thắng lợi Biên giới, ta bỏ hẳn chiến tranh du kích chuyển sang chiến tranh chính quy.", answer: false },
+          { key: 'b', text: "Chiến thắng Việt Bắc bước đầu làm phá sản âm mưu đánh nhanh thắng nhanh của Pháp.", answer: false },
+          { key: 'c', text: "Chiến tranh xâm lược Việt Nam của Pháp là loại hình chiến tranh thực dân mới.", answer: false },
+          { key: 'd', text: "Điện Biên Phủ có ý nghĩa quyết định, là thắng lợi quân sự lớn nhất trong 9 năm kháng chiến.", answer: true }
+        ]
+      },
+      {
+        id: 4,
+        title: "Câu 4. Tư liệu kết hợp quân sự và chính trị trong chiến tranh cách mạng VN",
+        summary: "Cái mới sáng tạo của chiến tranh cách mạng Việt Nam là kết hợp đấu tranh quân sự với chính trị, chiến tranh với khởi nghĩa. Càng về cuối kháng chiến chống Mỹ, đấu tranh quân sự càng giữ vị trí chi phối và quyết định.",
+        items: [
+          { key: 'a', text: "Thời kỳ 1954 – 1975, Đảng tiếp tục vận dụng sáng tạo các hình thức đấu tranh.", answer: true },
+          { key: 'b', text: "Chiến tranh ở Việt Nam mang tính chất chiến tranh nhân dân giải phóng và bảo vệ.", answer: true },
+          { key: 'c', text: "Trong thời kỳ 1954 – 1975, đấu tranh chính trị giữ vai trò quyết định thắng lợi.", answer: false },
+          { key: 'd', text: "Thắng lợi quân sự đã chi phối và quyết định việc kết thúc hai cuộc kháng chiến.", answer: true }
+        ]
+      },
+      {
+        id: 5,
+        title: "Câu 5. Tư liệu về bảo vệ biên giới Tây Nam chống Pôn Pốt",
+        summary: "Từ tháng 5/1975, tập đoàn Pôn Pốt liên tục khiêu khích, lấn chiếm Phú Quốc, Thổ Chu và biên giới Tây Nam. Quân dân ta kiên quyết đánh trả đập tan xâm lược, tạo thời cơ cho cách mạng Campuchia thắng lợi.",
+        items: [
+          { key: 'a', text: "Sau khi nắm quyền (4/1975), Pôn Pốt đã phát động chiến tranh xâm lược biên giới Tây Nam.", answer: true },
+          { key: 'b', text: "Thắng lợi ở biên giới Tây Nam tạo thời cơ cho nhân dân Campuchia lật đổ Pôn Pốt.", answer: true },
+          { key: 'c', text: "Chiến thắng trước Pôn Pốt là thắng lợi đánh nhanh thắng nhanh, không bị tổn thất.", answer: false },
+          { key: 'd', text: "Cuộc đấu tranh biên giới Tây Nam góp phần duy trì hòa bình, ổn định khu vực.", answer: true }
+        ]
+      },
+      {
+        id: 6,
+        title: "Câu 6. Tư liệu về bảo vệ biên giới phía Bắc (17/2/1979)",
+        summary: "Dù Việt Nam thiện chí đề nghị đàm phán giải quyết xung đột, ngày 17/2/1979, 60 vạn quân Trung Quốc tấn công toàn tuyến 6 tỉnh biên giới phía Bắc: Lai Châu, Lào Cai, Hà Giang, Cao Bằng, Lạng Sơn và Quảng Ninh.",
+        items: [
+          { key: 'a', text: "Ngày 17/2/1979, quân Trung Quốc đồng loạt tấn công 5 tỉnh biên giới phía Bắc.", answer: false },
+          { key: 'b', text: "Dù Việt Nam tận dụng mọi khả năng đàm phán nhưng chiến tranh vẫn nổ ra.", answer: false },
+          { key: 'c', text: "Cuộc chiến đấu diễn ra trong bối cảnh quan hệ quốc tế diễn biến phức tạp.", answer: true },
+          { key: 'd', text: "Thực tiễn lịch sử đòi hỏi nêu cao cảnh giác, xử lý tốt quan hệ đối tác và đối tượng.", answer: true }
+        ]
+      },
+      {
+        id: 7,
+        title: "Câu 7. Tư liệu về chống Mỹ – Diệm phá hoại Hiệp định Giơ-ne-vơ",
+        summary: "Mỹ và chính quyền Ngô Đình Diệm phá bỏ Hiệp định Giơ-ne-vơ, thực thi chính sách tố cộng diệt cộng. Nhân dân miền Nam buộc phải vùng lên lật đổ chế độ độc tài để thống nhất đất nước.",
+        items: [
+          { key: 'a', text: "Sau Hiệp định Giơ-ne-vơ (1954), Pháp dựng lên chính quyền tay sai Ngô Đình Diệm.", answer: false },
+          { key: 'b', text: "Trước sự phá hoại của Mỹ – Diệm, nếu chỉ đấu tranh hòa bình sẽ không thể thống nhất.", answer: true },
+          { key: 'c', text: "Đặc điểm độc đáo nhất giai đoạn 1954 – 1975 là cả nước chỉ làm một nhiệm vụ chiến lược.", answer: false },
+          { key: 'd', text: "Chiến dịch Hồ Chí Minh toàn thắng hoàn thành kháng chiến chống Mỹ, mở ra kỷ nguyên mới.", answer: true }
+        ]
+      }
+    ];
+
+    // =========================================================
+    // TRẠNG THÁI ỨNG DỤNG
+    // =========================================================
+    const TOTAL_ITEMS = PART1_ORIGIN.length + PART2_ORIGIN.length * 4;
+    let state = {
+      p1Ans: {},        // { [id]: origOptIndex }
+      p2Ans: {},        // { [id]: { a: bool, b: bool, c: bool, d: bool } }
+      displayP1: [],
+      displayP2: [],
+      isShuffled: false,
+      isSubmitted: false,
+      onlyWrong: false,
+      tab: 'all',
+      seconds: 0,
+      timerId: null
+    };
+    let onModalConfirm = null;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDisplayData(shuffle) {
+      state.isShuffled = shuffle;
+      const p1Base = shuffle ? shuffleArray(PART1_ORIGIN) : [...PART1_ORIGIN];
+      state.displayP1 = p1Base.map(q => {
+        const mappedOpts = q.options.map((text, origIdx) => ({ text, origIdx }));
+        return { ...q, dispOpts: shuffle ? shuffleArray(mappedOpts) : mappedOpts };
+      });
+
+      const p2Base = shuffle ? shuffleArray(PART2_ORIGIN) : [...PART2_ORIGIN];
+      state.displayP2 = p2Base.map(q => ({
+        ...q,
+        dispItems: shuffle ? shuffleArray(q.items) : [...q.items]
+      }));
+
+      const restoreBtn = document.getElementById('restoreBtn');
+      if (restoreBtn) {
+        restoreBtn.classList.toggle('hidden', !shuffle);
+      }
+    }
+
+    // Xáo trộn đề (giữ nguyên đáp án người dùng đã khoanh)
+    function shuffleQuiz() {
+      buildDisplayData(true);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Trở lại thứ tự gốc (giữ nguyên đáp án người dùng đã khoanh)
+    function restoreOriginal() {
+      buildDisplayData(false);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getAnsweredCount() {
+      let count = Object.keys(state.p1Ans).length;
+      PART2_ORIGIN.forEach(q => {
+        if (state.p2Ans[q.id]) count += Object.keys(state.p2Ans[q.id]).length;
+      });
+      return count;
+    }
+
+    function updateProgress() {
+      const done = getAnsweredCount();
+      const pct = Math.round((done / TOTAL_ITEMS) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `Đã làm: ${done}/${TOTAL_ITEMS} mục`;
+    }
+
+    function renderAll() {
+      renderPart1();
+      renderPart2();
+      updateProgress();
+      document.getElementById('sectionPart1').classList.toggle('hidden', state.tab === 'part2');
+      document.getElementById('sectionPart2').classList.toggle('hidden', state.tab === 'part1');
+    }
+
+    function renderPart1() {
+      const list = document.getElementById('part1List');
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = '';
+
+      state.displayP1.forEach((item, idx) => {
+        const userAns = state.p1Ans[item.id];
+        const isCorrect = userAns === item.answer;
+        if (state.isSubmitted && state.onlyWrong && isCorrect) return;
+
+        const qNum = state.isShuffled ? idx + 1 : item.id;
+        const origTag = state.isShuffled
+          ? `<span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">(Gốc: Câu ${item.id})</span>`
+          : '';
+
+        let badge = '';
+        if (state.isSubmitted) {
+          badge = isCorrect
+            ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">Đúng</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">${userAns === undefined ? 'Bỏ trống' : 'Sai'}</span>`;
+        }
+
+        const optsHtml = item.dispOpts.map((opt, optIdx) => {
+          const isPicked = userAns === opt.origIdx;
+          const isRight = opt.origIdx === item.answer;
+          let boxCls = 'bg-slate-50 dark:bg-slate-700/40 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:border-brand-400';
+          let lblCls = 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-500';
+
+          if (!state.isSubmitted) {
+            if (isPicked) {
+              boxCls = 'bg-brand-50 dark:bg-brand-900/30 border-brand-500 text-brand-900 dark:text-brand-200 ring-1 ring-brand-500';
+              lblCls = 'bg-brand-600 text-white border-brand-600';
+            }
+          } else {
+            if (isRight) {
+              boxCls = 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-900 dark:text-emerald-200';
+              lblCls = 'bg-emerald-600 text-white border-emerald-600';
+            } else if (isPicked && !isRight) {
+              boxCls = 'bg-rose-50 dark:bg-rose-900/30 border-rose-500 text-rose-900 dark:text-rose-200';
+              lblCls = 'bg-rose-600 text-white border-rose-600';
+            }
+          }
+
+          return `
+            <button type="button" ${state.isSubmitted ? 'disabled' : ''}
+              onclick="pickPart1(${item.id}, ${opt.origIdx})"
+              class="option-btn w-full text-left flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border ${boxCls}">
+              <span class="w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${lblCls}">${letters[optIdx]}</span>
+              <span class="text-xs sm:text-sm leading-relaxed">${opt.text}</span>
+            </button>
+          `;
+        }).join('');
+
+        html += `
+          <article class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs sm:text-sm font-extrabold text-brand-700 dark:text-brand-400">Câu ${qNum}.</span>
+                  ${origTag}
+                </div>
+                <p class="text-sm font-semibold text-slate-900 dark:text-white leading-snug">${item.q}</p>
+              </div>
+              <div class="shrink-0">${badge}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</div>
+          </article>
+        `;
+      });
+
+      list.innerHTML = html || `<div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">Tuyệt vời! Bạn không có câu sai nào ở Phần I.</div>`;
+    }
+
+    function renderPart2() {
+      const list = document.getElementById('part2List');
+      const letters = ['a', 'b', 'c', 'd'];
+      let html = '';
+
+      state.displayP2.forEach((q, idx) => {
+        const userMap = state.p2Ans[q.id] || {};
+        const hasWrong = q.items.some(it => userMap[it.key] !== it.answer);
+        if (state.isSubmitted && state.onlyWrong && !hasWrong) return;
+
+        const qNum = state.isShuffled ? idx + 1 : q.id;
+        const heading = state.isShuffled ? `Câu ${qNum} (Gốc: Câu ${q.id})` : q.title;
+
+        const rowsHtml = q.dispItems.map((it, itIdx) => {
+          const val = userMap[it.key];
+          const isRight = val === it.answer;
+          let rowCls = 'border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-700/30';
+          let fb = '';
+
+          if (state.isSubmitted) {
+            if (isRight) {
+              rowCls = 'border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-900/20';
+              fb = `<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Đúng (${it.answer ? 'Đ' : 'S'})</span>`;
+            } else {
+              rowCls = 'border-rose-300 dark:border-rose-700 bg-rose-50/70 dark:bg-rose-900/20';
+              fb = `<span class="text-[11px] font-bold text-rose-700 dark:text-rose-300">${val === undefined ? 'Bỏ trống' : 'Sai'} • Đáp án: ${it.answer ? 'Đúng' : 'Sai'}</span>`;
+            }
+          }
+
+          const trueCls = val === true
+            ? (state.isSubmitted ? (it.answer ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-emerald-600 text-white border-emerald-600')
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-emerald-500';
+
+          const falseCls = val === false
+            ? (state.isSubmitted ? (!it.answer ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-rose-600 text-white border-rose-600')
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-rose-500';
+
+          return `
+            <div class="p-2.5 sm:p-3 rounded-xl border ${rowCls} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-xs sm:text-sm text-slate-800 dark:text-slate-100 leading-relaxed flex-1">
+                <span class="font-bold text-indigo-700 dark:text-indigo-400 mr-1">${letters[itIdx]})</span>
+                ${it.text}
+                ${fb ? `<div class="mt-1">${fb}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" ${state.isSubmitted ? 'disabled' : ''}
+                  onclick="pickPart2(${q.id}, '${it.key}', true)"
+                  class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${trueCls}">Đúng</button>
+                <button type="button" ${state.isSubmitted ? 'disabled' : ''}
+                  onclick="pickPart2(${q.id}, '${it.key}', false)"
+                  class="px-3.5 py-1.5 rounded-lg border text-xs font-bold transition ${falseCls}">Sai</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <article class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 shadow-sm space-y-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-indigo-700 dark:text-indigo-400">${heading}</h3>
+              <p class="mt-1.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/80 dark:border-slate-600/80 text-xs sm:text-sm text-slate-600 dark:text-slate-300 italic leading-relaxed">${q.summary}</p>
+            </div>
+            <div class="space-y-2">${rowsHtml}</div>
+          </article>
+        `;
+      });
+
+      list.innerHTML = html || `<div class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700">Tuyệt vời! Bạn không có câu sai nào ở Phần II.</div>`;
+    }
+
+    function pickPart1(qId, origIdx) {
+      if (state.isSubmitted) return;
+      state.p1Ans[qId] = origIdx;
+      renderPart1();
+      updateProgress();
+    }
+
+    function pickPart2(qId, key, val) {
+      if (state.isSubmitted) return;
+      if (!state.p2Ans[qId]) state.p2Ans[qId] = {};
+      state.p2Ans[qId][key] = val;
+      renderPart2();
+      updateProgress();
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap bg-brand-600 text-white shadow-sm transition'
+          : 'tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition';
+      });
+      renderAll();
+    }
+
+    function filterWrong(onlyWrong) {
+      state.onlyWrong = onlyWrong;
+      document.getElementById('filterAllBtn').className = !onlyWrong
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300';
+      document.getElementById('filterWrongBtn').className = onlyWrong
+        ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-rose-600 dark:text-rose-400';
+      renderAll();
+    }
+
+    function startTimer() {
+      if (state.timerId) clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (!state.isSubmitted) {
+          state.seconds++;
+          const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+          const s = String(state.seconds % 60).padStart(2, '0');
+          document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }
+      }, 1000);
+    }
+
+    function toggleDarkMode() {
+      const dark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ls12_theme', dark ? 'dark' : 'light');
+    }
+
+    function openModal(title, body, confirmText, cb) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').textContent = body;
+      const btn = document.getElementById('modalConfirmBtn');
+      btn.textContent = confirmText;
+      onModalConfirm = cb;
+      btn.onclick = () => {
+        closeModal();
+        if (typeof onModalConfirm === 'function') onModalConfirm();
+      };
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function confirmSubmit() {
+      if (state.isSubmitted) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const done = getAnsweredCount();
+      if (done < TOTAL_ITEMS) {
+        openModal(
+          "Xác nhận nộp bài",
+          `Bạn đã làm ${done}/${TOTAL_ITEMS} mục. Các câu bỏ trống sẽ bị tính sai. Bạn vẫn muốn nộp bài ngay chứ?`,
+          "Nộp bài",
+          submitQuiz
+        );
+      } else {
+        submitQuiz();
+      }
+    }
+
+    function submitQuiz() {
+      state.isSubmitted = true;
+      let correct = 0;
+
+      PART1_ORIGIN.forEach(q => {
+        if (state.p1Ans[q.id] === q.answer) correct++;
+      });
+      PART2_ORIGIN.forEach(q => {
+        const map = state.p2Ans[q.id] || {};
+        q.items.forEach(it => {
+          if (map[it.key] === it.answer) correct++;
+        });
+      });
+
+      const wrong = TOTAL_ITEMS - correct;
+      const score = (correct / TOTAL_ITEMS) * 10;
+      const pct = Math.round((correct / TOTAL_ITEMS) * 100);
+
+      document.getElementById('finalScore').textContent = score.toFixed(2);
+      document.getElementById('correctCount').textContent = correct;
+      document.getElementById('wrongCount').textContent = wrong;
+      document.getElementById('accuracyPct').textContent = `${pct}%`;
+
+      let msg = "Cần ôn kỹ hơn các mốc thời gian và sự kiện nhé!";
+      if (score >= 9) msg = "Xuất sắc! Bạn đã nắm rất vững kiến thức Lịch sử 12.";
+      else if (score >= 7.5) msg = "Rất tốt! Xem lại vài câu sai để đạt điểm tối đa nhé.";
+      else if (score >= 5) msg = "Đạt yêu cầu! Bấm 'Chỉ xem câu sai' để ôn lại cho chắc.";
+      document.getElementById('scoreMessage').textContent = msg;
+
+      document.getElementById('scoreBoard').classList.remove('hidden');
+      document.getElementById('filterGroup').classList.remove('hidden');
+      document.getElementById('submitBtn').innerHTML = '<span>Xem bảng điểm</span>';
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function confirmReset() {
+      openModal(
+        "Làm lại từ đầu?",
+        "Toàn bộ đáp án bạn đã chọn và đồng hồ đếm thời gian sẽ được đặt lại về ban đầu.",
+        "Làm lại",
+        () => {
+          state.p1Ans = {};
+          state.p2Ans = {};
+          state.isSubmitted = false;
+          state.onlyWrong = false;
+          state.seconds = 0;
+          document.getElementById('timerDisplay').textContent = '00:00';
+          document.getElementById('scoreBoard').classList.add('hidden');
+          document.getElementById('filterGroup').classList.add('hidden');
+          document.getElementById('submitBtn').innerHTML = `
+            <svg class="icon-fixed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            <span>Nộp bài &amp; Chấm điểm</span>
+          `;
+          filterWrong(false);
+          startTimer();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('ls12_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+      buildDisplayData(false);
+      renderAll();
+      startTimer();
+    });
+  </script>
+</body>
+</html>
